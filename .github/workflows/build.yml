@@ -1,0 +1,41 @@
+﻿name: Build MESH OS ISO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download Ubuntu 24.04
+        run: |
+          wget -O ubuntu.iso https://releases.ubuntu.com/24.04/ubuntu-24.04.4-desktop-amd64.iso
+
+      - name: Install ISO tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso
+
+      - name: Create MESH OS identity
+        run: |
+          mkdir mesh-info
+          echo "MESH OS" > mesh-info/README.txt
+          echo "AI-powered operating system" >> mesh-info/README.txt
+          echo "MESH OS Alpha" >> mesh-info/README.txt
+
+      - name: Build MESH OS ISO
+        run: |
+          xorriso -indev ubuntu.iso \
+            -outdev MESH-OS-Alpha.iso \
+            -map mesh-info /MESH-OS \
+            -boot_image any replay
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: MESH-OS-Alpha-ISO
+          path: MESH-OS-Alpha.iso
